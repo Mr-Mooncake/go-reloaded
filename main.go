@@ -20,8 +20,10 @@ func main() {
 		return
 	}
 
-	fmt.Println(string(data))
+	err = os.WriteFile(outputFile, data, 0644)
+	if err != nil {
+		fmt.Println("Error writing file:", err)
+		return
+	}
 
-	fmt.Println("Input:", inputFile)
-	fmt.Println("Output:", outputFile)
 }
