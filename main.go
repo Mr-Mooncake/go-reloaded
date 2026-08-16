@@ -16,14 +16,17 @@ func main() {
 
 	data, err := os.ReadFile(inputFile)
 	if err != nil {
-		fmt.Println("Error reading file: ", err)
+		fmt.Println("Error reading file:", err)
 		return
 	}
 
-	err = os.WriteFile(outputFile, data, 0644)
+	text := string(data)
+
+	text = convertHex(text)
+
+	err = os.WriteFile(outputFile, []byte(text), 0644)
 	if err != nil {
 		fmt.Println("Error writing file:", err)
 		return
 	}
-
 }

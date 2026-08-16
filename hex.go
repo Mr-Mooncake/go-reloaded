@@ -9,7 +9,7 @@ func convertHex(text string) string {
 	words := strings.Fields(text)
 
 	for i := 1; i < len(words); i++ {
-		if words[i] == "(hex)" {
+		if strings.HasPrefix(words[i], "(hex)") {
 			number := words[i-1]
 
 			value, err := strconv.ParseInt(number, 16, 64)
@@ -18,7 +18,9 @@ func convertHex(text string) string {
 			}
 
 			words[i-1] = strconv.FormatInt(value, 10)
-			words[i] = ""
+
+			// Keep punctuation after (hex)
+			words[i] = strings.TrimPrefix(words[i], "(hex)")
 		}
 	}
 
