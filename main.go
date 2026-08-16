@@ -24,6 +24,7 @@ func main() {
 
 	text = convertHex(text)
 	text = convertBin(text)
+	text = convertCase(text)
 
 	err = os.WriteFile(outputFile, []byte(text), 0644)
 	if err != nil {
