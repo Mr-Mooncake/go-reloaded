@@ -26,6 +26,8 @@ func main() {
 	text = convertBin(text)
 	text = convertCase(text)
 	text = fixPunctuation(text)
+	text = fixApostrophes(text)
+	text = fixArticles(text)
 
 	err = os.WriteFile(outputFile, []byte(text), 0644)
 	if err != nil {
