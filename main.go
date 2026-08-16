@@ -23,6 +23,7 @@ func main() {
 	text := string(data)
 
 	text = convertHex(text)
+	text = convertBin(text)
 
 	err = os.WriteFile(outputFile, []byte(text), 0644)
 	if err != nil {

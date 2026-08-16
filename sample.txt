@@ -1,1 +1,1 @@
-Simply add 42 (hex) and 1E (hex).
+111111111 (bin)
