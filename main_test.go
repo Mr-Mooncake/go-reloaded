@@ -193,3 +193,123 @@ func TestArticleWithConsonant(t *testing.T) {
 		t.Errorf("fixArticles() = %q, expected %q", result, expected)
 	}
 }
+
+func TestApostropheAfterWord(t *testing.T) {
+	input := "can't up '"
+
+	expected := "can'tup'"
+
+	result := sanitizeText(input)
+
+	if result != expected {
+		t.Errorf("sanitizeText() = %q, expected %q", result, expected)
+	}
+}
+
+func TestSanitizeCaseCommands(t *testing.T) {
+	input := "Hello (((((up))))) world."
+
+	expected := "Hello (up) world."
+
+	result := sanitizeText(input)
+
+	if result != expected {
+		t.Errorf("sanitizeText() = %q, expected %q", result, expected)
+	}
+}
+
+func TestSanitizeExtraParentheses(t *testing.T) {
+	input := "hello (((((up))))) world"
+
+	expected := "hello (up) world"
+
+	result := sanitizeText(input)
+
+	if result != expected {
+		t.Errorf("sanitizeText() = %q, expected %q", result, expected)
+	}
+}
+
+func TestSanitizeAttachedCommand(t *testing.T) {
+	input := "ASDASDFsdfg((((((((((((up))))))))))))"
+
+	expected := "ASDASDFsdfg(up)"
+
+	result := sanitizeText(input)
+
+	if result != expected {
+		t.Errorf("sanitizeText() = %q, expected %q", result, expected)
+	}
+}
+
+func TestSanitizeExtraLowParentheses(t *testing.T) {
+	input := "HELLO (((low)))"
+
+	expected := "HELLO (low)"
+
+	result := sanitizeText(input)
+
+	if result != expected {
+		t.Errorf("sanitizeText() = %q, expected %q", result, expected)
+	}
+}
+
+func TestSanitizeExtraCapParentheses(t *testing.T) {
+	input := "hello (((cap)))"
+
+	expected := "hello (cap)"
+
+	result := sanitizeText(input)
+
+	if result != expected {
+		t.Errorf("sanitizeText() = %q, expected %q", result, expected)
+	}
+}
+
+func TestUpAtBeginning(t *testing.T) {
+	input := "(up) hello"
+
+	expected := "(up) hello"
+
+	result := convertCase(input)
+
+	if result != expected {
+		t.Errorf("convertCase() = %q, expected %q", result, expected)
+	}
+}
+
+func TestMultipleCaseCommands(t *testing.T) {
+	input := "hello (up) WORLD (low) test (cap)"
+
+	expected := "HELLO world Test"
+
+	result := convertCase(input)
+
+	if result != expected {
+		t.Errorf("convertCase() = %q, expected %q", result, expected)
+	}
+}
+
+func TestCaseZero(t *testing.T) {
+	input := "hello world (up, 0)"
+
+	expected := "hello world"
+
+	result := convertCase(input)
+
+	if result != expected {
+		t.Errorf("convertCase() = %q, expected %q", result, expected)
+	}
+}
+
+func TestCaseTooManyWords(t *testing.T) {
+	input := "hello (up, 10)"
+
+	expected := "HELLO"
+
+	result := convertCase(input)
+
+	if result != expected {
+		t.Errorf("convertCase() = %q, expected %q", result, expected)
+	}
+}

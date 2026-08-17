@@ -22,6 +22,8 @@ func main() {
 
 	text := string(data)
 
+	text = sanitizeText(text)
+
 	text = convertHex(text)
 	text = convertBin(text)
 	text = convertCase(text)
