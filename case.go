@@ -11,7 +11,6 @@ func convertCase(text string) string {
 
 	for i := 0; i < len(words); i++ {
 
-		// (up, number)
 		if words[i] == "(up," && i+1 < len(words) {
 			number := getNumber(words[i+1])
 			applyCase(words, i, number, "up")
@@ -22,7 +21,6 @@ func convertCase(text string) string {
 			continue
 		}
 
-		// (low, number)
 		if words[i] == "(low," && i+1 < len(words) {
 			number := getNumber(words[i+1])
 			applyCase(words, i, number, "low")
@@ -33,7 +31,6 @@ func convertCase(text string) string {
 			continue
 		}
 
-		// (cap, number)
 		if words[i] == "(cap," && i+1 < len(words) {
 			number := getNumber(words[i+1])
 			applyCase(words, i, number, "cap")
@@ -44,21 +41,18 @@ func convertCase(text string) string {
 			continue
 		}
 
-		// (up)
 		if words[i] == "(up)" && i > 0 {
 			words[i-1] = strings.ToUpper(words[i-1])
 			words[i] = ""
 			continue
 		}
 
-		// (low)
 		if words[i] == "(low)" && i > 0 {
 			words[i-1] = strings.ToLower(words[i-1])
 			words[i] = ""
 			continue
 		}
 
-		// (cap)
 		if words[i] == "(cap)" && i > 0 {
 			words[i-1] = capitalize(words[i-1])
 			words[i] = ""
@@ -66,7 +60,6 @@ func convertCase(text string) string {
 		}
 	}
 
-	// Remove empty words so we don't get extra spaces
 	result := []string{}
 
 	for _, word := range words {

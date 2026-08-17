@@ -20,10 +20,8 @@ func convertHex(text string) string {
 				continue
 			}
 
-			// Replace the previous word with its decimal value.
 			result[len(result)-1] = strconv.FormatInt(value, 10)
 
-			// Keep anything after (hex), such as punctuation.
 			remaining := strings.TrimPrefix(words[i], "(hex)")
 
 			if remaining != "" {

@@ -10,7 +10,6 @@ func fixApostrophes(text string) string {
 	for i := 0; i < len(words); i++ {
 		if words[i] == "'" {
 			if !inApostrophe {
-				// Opening apostrophe
 				inApostrophe = true
 
 				if i+1 < len(words) {
@@ -18,7 +17,6 @@ func fixApostrophes(text string) string {
 					words[i] = ""
 				}
 			} else {
-				// Closing apostrophe
 				inApostrophe = false
 
 				if i > 0 {
