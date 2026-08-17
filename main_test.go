@@ -313,3 +313,27 @@ func TestCaseTooManyWords(t *testing.T) {
 		t.Errorf("convertCase() = %q, expected %q", result, expected)
 	}
 }
+
+func TestEmptyInput(t *testing.T) {
+	input := ""
+
+	expected := ""
+
+	result := sanitizeText(input)
+
+	if result != expected {
+		t.Errorf("sanitizeText() = %q, expected %q", result, expected)
+	}
+}
+
+func TestExtraSpaces(t *testing.T) {
+	input := "hello     world"
+
+	expected := "hello world"
+
+	result := sanitizeText(input)
+
+	if result != expected {
+		t.Errorf("sanitizeText() = %q, expected %q", result, expected)
+	}
+}
