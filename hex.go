@@ -8,21 +8,33 @@ import (
 func convertHex(text string) string {
 	words := strings.Fields(text)
 
-	for i := 1; i < len(words); i++ {
-		if strings.HasPrefix(words[i], "(hex)") {
+	result := []string{}
+
+	for i := 0; i < len(words); i++ {
+		if strings.HasPrefix(words[i], "(hex)") && i > 0 {
 			number := words[i-1]
 
 			value, err := strconv.ParseInt(number, 16, 64)
 			if err != nil {
+				result = append(result, words[i])
 				continue
 			}
 
-			words[i-1] = strconv.FormatInt(value, 10)
+			// Replace the previous word with its decimal value.
+			result[len(result)-1] = strconv.FormatInt(value, 10)
 
-			// Keep punctuation after (hex)
-			words[i] = strings.TrimPrefix(words[i], "(hex)")
+			// Keep anything after (hex), such as punctuation.
+			remaining := strings.TrimPrefix(words[i], "(hex)")
+
+			if remaining != "" {
+				result = append(result, remaining)
+			}
+
+			continue
 		}
+
+		result = append(result, words[i])
 	}
 
-	return strings.Join(words, " ")
+	return strings.Join(result, " ")
 }
