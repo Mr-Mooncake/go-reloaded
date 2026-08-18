@@ -24,9 +24,7 @@ func fixPunctuation(text string) string {
 
 			result = append(result, r)
 
-			if i+1 < len(runes) &&
-				!isPunctuation(runes[i+1]) &&
-				!unicode.IsSpace(runes[i+1]) {
+			if i+1 < len(runes) && !isPunctuation(runes[i+1]) && !unicode.IsSpace(runes[i+1]) {
 				result = append(result, ' ')
 			}
 
