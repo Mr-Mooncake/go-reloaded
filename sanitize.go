@@ -1,49 +1,93 @@
 package main
 
-import "strings"
+import (
+	"errors"
+	"regexp"
+	"strings"
+)
 
-func sanitizeText(text string) string {
-	text = sanitizeCaseCommands(text)
-	text = sanitizeApostrophes(text)
+func sanitizeText(text string) (string, error) {
+	var err error
 
-	return text
+	// Step 1: clean excessive parentheses.
+	text = sanitizeParentheses(text)
+
+	// Step 2: clean valid case commands.
+	text, err = sanitizeCaseCommands(text)
+	if err != nil {
+		return "", err
+	}
+
+	// Step 3: handle apostrophes.
+	text, err = sanitizeApostrophes(text)
+	if err != nil {
+		return "", err
+	}
+
+	return text, nil
 }
 
-func sanitizeCaseCommands(text string) string {
-	commands := []string{"up", "low", "cap"}
+func sanitizeCaseCommands(text string) (string, error) {
 
-	for _, command := range commands {
-		for strings.Contains(text, "(("+command+"))") {
-			text = strings.ReplaceAll(
-				text,
-				"(("+command+"))",
-				"("+command+")",
-			)
+	// These are valid commands.
+	validCommands := regexp.MustCompile(
+		`\((up|low|cap)(,\s*[0-9]+)?\)`,
+	)
+
+	// Look for anything that looks like a case command
+	// but isn't a valid command.
+	possibleCommands := regexp.MustCompile(
+		`\((up|low|cap)[^)]*\)?`,
+	)
+
+	matches := possibleCommands.FindAllString(text, -1)
+
+	for _, match := range matches {
+		if !validCommands.MatchString(match) {
+			return "", errors.New("invalid or incomplete case command: " + match)
 		}
 	}
 
-	return text
+	return text, nil
 }
 
-func sanitizeApostrophes(text string) string {
+func sanitizeApostrophes(text string) (string, error) {
 	words := strings.Fields(text)
 
-	result := []string{}
+	standaloneCount := 0
 
-	for i := 0; i < len(words); i++ {
-		if i+1 < len(words) && words[i+1] == "'" {
-			if len(result) > 0 {
-				result[len(result)-1] += words[i] + "'"
-			} else {
-				result = append(result, words[i]+"'")
-			}
-
-			i++
-			continue
+	for _, word := range words {
+		if word == "'" {
+			standaloneCount++
 		}
-
-		result = append(result, words[i])
 	}
 
-	return strings.Join(result, " ")
+	// Every standalone apostrophe must have a pair.
+	if standaloneCount%2 != 0 {
+		return text, errors.New("unmatched standalone apostrophe")
+	}
+
+	return text, nil
+}
+
+func sanitizeParentheses(text string) string {
+	for {
+		oldText := text
+
+		// Reduce excessive closing parentheses.
+		text = strings.ReplaceAll(text, "))))", ")")
+		text = strings.ReplaceAll(text, ")))", ")")
+		text = strings.ReplaceAll(text, "))", ")")
+
+		// Reduce excessive opening parentheses.
+		text = strings.ReplaceAll(text, "((((", "(")
+		text = strings.ReplaceAll(text, "(((", "(")
+		text = strings.ReplaceAll(text, "((", "(")
+
+		if text == oldText {
+			break
+		}
+	}
+
+	return text
 }

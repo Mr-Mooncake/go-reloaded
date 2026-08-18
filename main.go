@@ -16,24 +16,44 @@ func main() {
 
 	data, err := os.ReadFile(inputFile)
 	if err != nil {
-		fmt.Println("Error reading file:", err)
+		fmt.Println("Error reading input file:", err)
 		return
 	}
 
 	text := string(data)
 
-	text = sanitizeText(text)
+	// Step 1: Sanitize malformed commands.
+	text, err = sanitizeText(text)
+	if err != nil {
+		fmt.Println("Error sanitizing text:", err)
+		return
+	}
 
+	// Step 2: Convert hexadecimal numbers.
 	text = convertHex(text)
+
+	// Step 3: Convert binary numbers.
 	text = convertBin(text)
-	text = convertCase(text)
+
+	// Step 4: Apply case commands.
+	text, err = convertCase(text)
+	if err != nil {
+		fmt.Println("Error applying case command:", err)
+		return
+	}
+
+	// Step 5: Fix punctuation.
 	text = fixPunctuation(text)
+
+	// Step 6: Fix apostrophes.
 	text = fixApostrophes(text)
+
+	// Step 7: Fix articles.
 	text = fixArticles(text)
 
 	err = os.WriteFile(outputFile, []byte(text), 0644)
 	if err != nil {
-		fmt.Println("Error writing file:", err)
+		fmt.Println("Error writing output file:", err)
 		return
 	}
 }

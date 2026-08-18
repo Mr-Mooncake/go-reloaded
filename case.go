@@ -1,18 +1,32 @@
 package main
 
 import (
+	"errors"
 	"strconv"
 	"strings"
 	"unicode"
 )
 
-func convertCase(text string) string {
+func convertCase(text string) (string, error) {
 	words := strings.Fields(text)
 
 	for i := 0; i < len(words); i++ {
 
-		if words[i] == "(up," && i+1 < len(words) {
+		// (up, n)
+		if words[i] == "(up," {
+			if i+1 >= len(words) {
+				return "", errors.New("incomplete (up, n) command")
+			}
+
 			number := getNumber(words[i+1])
+			if number <= 0 {
+				return "", errors.New("invalid number in (up, n)")
+			}
+
+			if !validCaseRange(words, i, number) {
+				return "", errors.New("not enough valid words for (up, n)")
+			}
+
 			applyCase(words, i, number, "up")
 
 			words[i] = ""
@@ -21,8 +35,21 @@ func convertCase(text string) string {
 			continue
 		}
 
-		if words[i] == "(low," && i+1 < len(words) {
+		// (low, n)
+		if words[i] == "(low," {
+			if i+1 >= len(words) {
+				return "", errors.New("incomplete (low, n) command")
+			}
+
 			number := getNumber(words[i+1])
+			if number <= 0 {
+				return "", errors.New("invalid number in (low, n)")
+			}
+
+			if !validCaseRange(words, i, number) {
+				return "", errors.New("not enough valid words for (low, n)")
+			}
+
 			applyCase(words, i, number, "low")
 
 			words[i] = ""
@@ -31,8 +58,21 @@ func convertCase(text string) string {
 			continue
 		}
 
-		if words[i] == "(cap," && i+1 < len(words) {
+		// (cap, n)
+		if words[i] == "(cap," {
+			if i+1 >= len(words) {
+				return "", errors.New("incomplete (cap, n) command")
+			}
+
 			number := getNumber(words[i+1])
+			if number <= 0 {
+				return "", errors.New("invalid number in (cap, n)")
+			}
+
+			if !validCaseRange(words, i, number) {
+				return "", errors.New("not enough valid words for (cap, n)")
+			}
+
 			applyCase(words, i, number, "cap")
 
 			words[i] = ""
@@ -41,19 +81,34 @@ func convertCase(text string) string {
 			continue
 		}
 
-		if words[i] == "(up)" && i > 0 {
+		// (up)
+		if words[i] == "(up)" {
+			if i == 0 || !isValidCaseTarget(words[i-1]) {
+				return "", errors.New("cannot apply (up): no valid word before command")
+			}
+
 			words[i-1] = strings.ToUpper(words[i-1])
 			words[i] = ""
 			continue
 		}
 
-		if words[i] == "(low)" && i > 0 {
+		// (low)
+		if words[i] == "(low)" {
+			if i == 0 || !isValidCaseTarget(words[i-1]) {
+				return "", errors.New("cannot apply (low): no valid word before command")
+			}
+
 			words[i-1] = strings.ToLower(words[i-1])
 			words[i] = ""
 			continue
 		}
 
-		if words[i] == "(cap)" && i > 0 {
+		// (cap)
+		if words[i] == "(cap)" {
+			if i == 0 || !isValidCaseTarget(words[i-1]) {
+				return "", errors.New("cannot apply (cap): no valid word before command")
+			}
+
 			words[i-1] = capitalize(words[i-1])
 			words[i] = ""
 			continue
@@ -68,27 +123,62 @@ func convertCase(text string) string {
 		}
 	}
 
-	return strings.Join(result, " ")
+	return strings.Join(result, " "), nil
+}
+
+func isValidCaseTarget(word string) bool {
+	for _, r := range word {
+		if unicode.IsLetter(r) || unicode.IsNumber(r) {
+			return true
+		}
+	}
+
+	return false
+}
+
+func validCaseRange(words []string, position int, number int) bool {
+	start := position - number
+
+	if start < 0 {
+		return false
+	}
+
+	for i := start; i < position; i++ {
+		if words[i] == "" || !isValidCaseTarget(words[i]) {
+			return false
+		}
+	}
+
+	return true
 }
 
 func getNumber(word string) int {
 	word = strings.TrimSpace(word)
-	word = strings.Trim(word, ")")
 
-	number, err := strconv.Atoi(word)
+	number := ""
+
+	for _, r := range word {
+		if r >= '0' && r <= '9' {
+			number += string(r)
+		} else {
+			break
+		}
+	}
+
+	if number == "" {
+		return 0
+	}
+
+	value, err := strconv.Atoi(number)
 	if err != nil {
 		return 0
 	}
 
-	return number
+	return value
 }
 
 func applyCase(words []string, position int, number int, mode string) {
 	start := position - number
-
-	if start < 0 {
-		start = 0
-	}
 
 	for i := start; i < position; i++ {
 		switch mode {

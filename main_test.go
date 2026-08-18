@@ -218,18 +218,6 @@ func TestSanitizeCaseCommands(t *testing.T) {
 	}
 }
 
-func TestSanitizeExtraParentheses(t *testing.T) {
-	input := "hello (((((up))))) world"
-
-	expected := "hello (up) world"
-
-	result := sanitizeText(input)
-
-	if result != expected {
-		t.Errorf("sanitizeText() = %q, expected %q", result, expected)
-	}
-}
-
 func TestSanitizeAttachedCommand(t *testing.T) {
 	input := "ASDASDFsdfg((((((((((((up))))))))))))"
 
@@ -330,6 +318,66 @@ func TestExtraSpaces(t *testing.T) {
 	input := "hello     world"
 
 	expected := "hello world"
+
+	result := sanitizeText(input)
+
+	if result != expected {
+		t.Errorf("sanitizeText() = %q, expected %q", result, expected)
+	}
+}
+
+func TestSanitizeExtraParentheses(t *testing.T) {
+	input := "Hello (((((((up))))))) world."
+
+	expected := "Hello (up) world."
+
+	result := sanitizeText(input)
+
+	if result != expected {
+		t.Errorf("sanitizeText() = %q, expected %q", result, expected)
+	}
+}
+
+func TestSanitizeAllCommands(t *testing.T) {
+	input := "hello (((up))) world (((low))) test (((cap)))"
+
+	expected := "hello (up) world (low) test (cap)"
+
+	result := sanitizeText(input)
+
+	if result != expected {
+		t.Errorf("sanitizeText() = %q, expected %q", result, expected)
+	}
+}
+
+func TestSanitizeAttachedUp(t *testing.T) {
+	input := "ASDASDFsdfg((((((((up))))))))"
+
+	expected := "ASDASDFsdfg(up)"
+
+	result := sanitizeText(input)
+
+	if result != expected {
+		t.Errorf("sanitizeText() = %q, expected %q", result, expected)
+	}
+}
+
+func TestSanitizeAttachedLow(t *testing.T) {
+	input := "hello((((low))))"
+
+	expected := "hello(low)"
+
+	result := sanitizeText(input)
+
+	if result != expected {
+		t.Errorf("sanitizeText() = %q, expected %q", result, expected)
+	}
+}
+
+func TestSanitizeAttachedCap(t *testing.T) {
+	input := "hello((((cap))))"
+
+	expected := "hello(cap)"
 
 	result := sanitizeText(input)
 

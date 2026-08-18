@@ -26,17 +26,17 @@ func fixArticles(text string) string {
 }
 
 func startsWithVowelOrH(word string) bool {
-	runes := []rune(word)
+	for _, r := range word {
+		if unicode.IsLetter(r) {
+			r = unicode.ToLower(r)
 
-	if len(runes) == 0 {
-		return false
-	}
+			switch r {
+			case 'a', 'e', 'i', 'o', 'u', 'h':
+				return true
+			}
 
-	first := unicode.ToLower(runes[0])
-
-	switch first {
-	case 'a', 'e', 'i', 'o', 'u', 'h':
-		return true
+			return false
+		}
 	}
 
 	return false

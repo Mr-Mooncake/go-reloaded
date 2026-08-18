@@ -1,6 +1,7 @@
 package main
 
 import (
+	"regexp"
 	"strconv"
 	"strings"
 )
@@ -8,10 +9,12 @@ import (
 func convertHex(text string) string {
 	words := strings.Fields(text)
 
+	hexCommand := regexp.MustCompile(`^\(hex\)`)
+
 	result := []string{}
 
 	for i := 0; i < len(words); i++ {
-		if strings.HasPrefix(words[i], "(hex)") && i > 0 {
+		if hexCommand.MatchString(words[i]) && i > 0 {
 			number := words[i-1]
 
 			value, err := strconv.ParseInt(number, 16, 64)
@@ -22,7 +25,7 @@ func convertHex(text string) string {
 
 			result[len(result)-1] = strconv.FormatInt(value, 10)
 
-			remaining := strings.TrimPrefix(words[i], "(hex)")
+			remaining := hexCommand.ReplaceAllString(words[i], "")
 
 			if remaining != "" {
 				result = append(result, remaining)
