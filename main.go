@@ -29,13 +29,14 @@ func main() {
 		return
 	}
 
-	// Step 2: Convert hexadecimal numbers.
+	// Step 2: Convert hexadecimal/Binary numbers.
 	text = convertHex(text)
-
-	// Step 3: Convert binary numbers.
 	text = convertBin(text)
 
-	// Step 4: Apply case commands.
+	// Fix punctuation before case commands.
+	text = fixPunctuation(text)
+
+	// Apply case commands.
 	text, err = convertCase(text)
 	if err != nil {
 		fmt.Println("Error applying case command:", err)

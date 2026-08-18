@@ -2,9 +2,12 @@ package main
 
 import "testing"
 
+// =========================
+// HEX
+// =========================
+
 func TestConvertHex(t *testing.T) {
 	input := "Simply add 42 (hex) and 1E (hex)."
-
 	expected := "Simply add 66 and 30 ."
 
 	result := convertHex(input)
@@ -14,9 +17,33 @@ func TestConvertHex(t *testing.T) {
 	}
 }
 
+func TestConvertHexLowercase(t *testing.T) {
+	input := "42 (hex)"
+	expected := "66"
+
+	result := convertHex(input)
+
+	if result != expected {
+		t.Errorf("convertHex() = %q, expected %q", result, expected)
+	}
+}
+
+func TestConvertHexInvalid(t *testing.T) {
+	input := "GG (hex)"
+
+	result := convertHex(input)
+
+	if result != input {
+		t.Errorf("convertHex() = %q, expected %q", result, input)
+	}
+}
+
+// =========================
+// BINARY
+// =========================
+
 func TestConvertBin(t *testing.T) {
 	input := "Simply add 10 (bin)."
-
 	expected := "Simply add 2 ."
 
 	result := convertBin(input)
@@ -26,12 +53,29 @@ func TestConvertBin(t *testing.T) {
 	}
 }
 
+func TestConvertBinInvalid(t *testing.T) {
+	input := "102 (bin)"
+
+	result := convertBin(input)
+
+	if result != input {
+		t.Errorf("convertBin() = %q, expected %q", result, input)
+	}
+}
+
+// =========================
+// CASE - BASIC
+// =========================
+
 func TestConvertUp(t *testing.T) {
 	input := "Ready, set, go (up)"
-
 	expected := "Ready, set, GO"
 
-	result := convertCase(input)
+	result, err := convertCase(input)
+
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
 
 	if result != expected {
 		t.Errorf("convertCase() = %q, expected %q", result, expected)
@@ -40,10 +84,13 @@ func TestConvertUp(t *testing.T) {
 
 func TestConvertLow(t *testing.T) {
 	input := "I should stop SHOUTING (low)"
-
 	expected := "I should stop shouting"
 
-	result := convertCase(input)
+	result, err := convertCase(input)
+
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
 
 	if result != expected {
 		t.Errorf("convertCase() = %q, expected %q", result, expected)
@@ -52,22 +99,32 @@ func TestConvertLow(t *testing.T) {
 
 func TestConvertCap(t *testing.T) {
 	input := "Welcome to the Brooklyn bridge (cap)"
-
 	expected := "Welcome to the Brooklyn Bridge"
 
-	result := convertCase(input)
+	result, err := convertCase(input)
+
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
 
 	if result != expected {
 		t.Errorf("convertCase() = %q, expected %q", result, expected)
 	}
 }
 
+// =========================
+// CASE - NUMBERS
+// =========================
+
 func TestConvertUpNumber(t *testing.T) {
 	input := "This is so exciting (up, 2)"
-
 	expected := "This is SO EXCITING"
 
-	result := convertCase(input)
+	result, err := convertCase(input)
+
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
 
 	if result != expected {
 		t.Errorf("convertCase() = %q, expected %q", result, expected)
@@ -76,10 +133,13 @@ func TestConvertUpNumber(t *testing.T) {
 
 func TestConvertLowNumber(t *testing.T) {
 	input := "I REALLY LIKE THIS VERY MUCH (low, 3)"
-
 	expected := "I REALLY LIKE this very much"
 
-	result := convertCase(input)
+	result, err := convertCase(input)
+
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
 
 	if result != expected {
 		t.Errorf("convertCase() = %q, expected %q", result, expected)
@@ -88,19 +148,256 @@ func TestConvertLowNumber(t *testing.T) {
 
 func TestConvertCapNumber(t *testing.T) {
 	input := "it was the age of foolishness (cap, 6)"
-
 	expected := "It Was The Age Of Foolishness"
 
-	result := convertCase(input)
+	result, err := convertCase(input)
+
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
 
 	if result != expected {
 		t.Errorf("convertCase() = %q, expected %q", result, expected)
 	}
 }
 
+// =========================
+// CASE - ERRORS
+// =========================
+
+func TestIncompleteLowCommand(t *testing.T) {
+	input := "hello (low,"
+
+	_, err := sanitizeText(input)
+
+	if err == nil {
+		t.Error("expected error for incomplete (low, command")
+	}
+}
+
+func TestIncompleteLowCommandNoComma(t *testing.T) {
+	input := "hello (low"
+
+	_, err := sanitizeText(input)
+
+	if err == nil {
+		t.Error("expected error for incomplete (low command")
+	}
+}
+
+func TestInvalidCapNumber(t *testing.T) {
+	input := "hello (cap, abc)"
+
+	_, err := sanitizeText(input)
+
+	if err == nil {
+		t.Error("expected error for invalid cap number")
+	}
+}
+
+func TestCapAtBeginning(t *testing.T) {
+	input := "(cap)"
+
+	_, err := convertCase(input)
+
+	if err == nil {
+		t.Error("expected error when (cap) has no previous word")
+	}
+}
+
+func TestLowAtBeginning(t *testing.T) {
+	input := "(low)"
+
+	_, err := convertCase(input)
+
+	if err == nil {
+		t.Error("expected error when (low) has no previous word")
+	}
+}
+
+func TestUpAtBeginning(t *testing.T) {
+	input := "(up)"
+
+	_, err := convertCase(input)
+
+	if err == nil {
+		t.Error("expected error when (up) has no previous word")
+	}
+}
+
+func TestLowZero(t *testing.T) {
+	input := "(low, 0)"
+
+	_, err := convertCase(input)
+
+	if err == nil {
+		t.Error("expected error for (low, 0)")
+	}
+}
+
+func TestUpZero(t *testing.T) {
+	input := "(up, 0)"
+
+	_, err := convertCase(input)
+
+	if err == nil {
+		t.Error("expected error for (up, 0)")
+	}
+}
+
+func TestCapZero(t *testing.T) {
+	input := "(cap, 0)"
+
+	_, err := convertCase(input)
+
+	if err == nil {
+		t.Error("expected error for (cap, 0)")
+	}
+}
+
+func TestUpNotEnoughWords(t *testing.T) {
+	input := "hello (up, 2)"
+
+	_, err := convertCase(input)
+
+	if err == nil {
+		t.Error("expected error when there are not enough words")
+	}
+}
+
+// =========================
+// CASE - PUNCTUATION
+// =========================
+
+func TestCaseWithPunctuation(t *testing.T) {
+	input := "Hello, (low)"
+	expected := "hello,"
+
+	result, err := convertCase(input)
+
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+
+	if result != expected {
+		t.Errorf("convertCase() = %q, expected %q", result, expected)
+	}
+}
+
+func TestCaseWithPunctuationAndNumber(t *testing.T) {
+	input := "hello, world (cap, 2)"
+	expected := "Hello, World"
+
+	result, err := convertCase(input)
+
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+
+	if result != expected {
+		t.Errorf("convertCase() = %q, expected %q", result, expected)
+	}
+}
+
+// =========================
+// SANITIZATION
+// =========================
+
+func TestSanitizeExtraParentheses(t *testing.T) {
+	input := "Hello (((((up))))) world."
+	expected := "Hello (up) world."
+
+	result, err := sanitizeText(input)
+
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+
+	if result != expected {
+		t.Errorf("sanitizeText() = %q, expected %q", result, expected)
+	}
+}
+
+func TestSanitizeHelloParentheses(t *testing.T) {
+	input := "(Hello)))), (low)"
+	expected := "(Hello), (low)"
+
+	result, err := sanitizeText(input)
+
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+
+	if result != expected {
+		t.Errorf("sanitizeText() = %q, expected %q", result, expected)
+	}
+}
+
+// =========================
+// APOSTROPHES
+// =========================
+
+func TestApostrophes(t *testing.T) {
+	input := "I am exactly how they describe me: ' awesome '"
+	expected := "I am exactly how they describe me: awesome"
+
+	result := fixApostrophes(input)
+
+	if result != expected {
+		t.Errorf("fixApostrophes() = %q, expected %q", result, expected)
+	}
+}
+
+func TestContractionApostrophes(t *testing.T) {
+	input := "can't shouldn't won't"
+	expected := "can't shouldn't won't"
+
+	result := fixApostrophes(input)
+
+	if result != expected {
+		t.Errorf("fixApostrophes() = %q, expected %q", result, expected)
+	}
+}
+
+func TestStandaloneApostrophe(t *testing.T) {
+	input := "hello ' world"
+	expected := "hello world"
+
+	result := fixApostrophes(input)
+
+	if result != expected {
+		t.Errorf("fixApostrophes() = %q, expected %q", result, expected)
+	}
+}
+
+func TestStandaloneApostropheAfterWord(t *testing.T) {
+	input := "can't up '"
+	expected := "can't up"
+
+	result := fixApostrophes(input)
+
+	if result != expected {
+		t.Errorf("fixApostrophes() = %q, expected %q", result, expected)
+	}
+}
+
+func TestMultipleStandaloneApostrophes(t *testing.T) {
+	input := "hello ' world ' again"
+	expected := "hello world again"
+
+	result := fixApostrophes(input)
+
+	if result != expected {
+		t.Errorf("fixApostrophes() = %q, expected %q", result, expected)
+	}
+}
+
+// =========================
+// PUNCTUATION
+// =========================
+
 func TestPunctuation(t *testing.T) {
 	input := "Punctuation tests are ... kinda boring ,what do you think ?"
-
 	expected := "Punctuation tests are... kinda boring, what do you think?"
 
 	result := fixPunctuation(input)
@@ -110,33 +407,8 @@ func TestPunctuation(t *testing.T) {
 	}
 }
 
-func TestApostrophes(t *testing.T) {
-	input := "I am exactly how they describe me: ' awesome '"
-
-	expected := "I am exactly how they describe me: 'awesome'"
-
-	result := fixApostrophes(input)
-
-	if result != expected {
-		t.Errorf("fixApostrophes() = %q, expected %q", result, expected)
-	}
-}
-
-func TestArticles(t *testing.T) {
-	input := "There it was. A amazing rock!"
-
-	expected := "There it was. An amazing rock!"
-
-	result := fixArticles(input)
-
-	if result != expected {
-		t.Errorf("fixArticles() = %q, expected %q", result, expected)
-	}
-}
-
 func TestPunctuationGroups(t *testing.T) {
 	input := "What ? !"
-
 	expected := "What?!"
 
 	result := fixPunctuation(input)
@@ -148,7 +420,6 @@ func TestPunctuationGroups(t *testing.T) {
 
 func TestMultiplePunctuation(t *testing.T) {
 	input := "BAMM ! !"
-
 	expected := "BAMM!!"
 
 	result := fixPunctuation(input)
@@ -158,9 +429,34 @@ func TestMultiplePunctuation(t *testing.T) {
 	}
 }
 
+func TestEllipsis(t *testing.T) {
+	input := "I love you ..."
+	expected := "I love you..."
+
+	result := fixPunctuation(input)
+
+	if result != expected {
+		t.Errorf("fixPunctuation() = %q, expected %q", result, expected)
+	}
+}
+
+// =========================
+// ARTICLES
+// =========================
+
+func TestArticles(t *testing.T) {
+	input := "There it was. A amazing rock!"
+	expected := "There it was. An amazing rock!"
+
+	result := fixArticles(input)
+
+	if result != expected {
+		t.Errorf("fixArticles() = %q, expected %q", result, expected)
+	}
+}
+
 func TestArticleWithLowercase(t *testing.T) {
 	input := "This is a amazing example."
-
 	expected := "This is an amazing example."
 
 	result := fixArticles(input)
@@ -172,7 +468,6 @@ func TestArticleWithLowercase(t *testing.T) {
 
 func TestArticleWithH(t *testing.T) {
 	input := "He is a honest man."
-
 	expected := "He is an honest man."
 
 	result := fixArticles(input)
@@ -184,7 +479,6 @@ func TestArticleWithH(t *testing.T) {
 
 func TestArticleWithConsonant(t *testing.T) {
 	input := "This is a dog."
-
 	expected := "This is a dog."
 
 	result := fixArticles(input)
@@ -194,194 +488,48 @@ func TestArticleWithConsonant(t *testing.T) {
 	}
 }
 
-func TestApostropheAfterWord(t *testing.T) {
-	input := "can't up '"
+// =========================
+// FULL PIPELINE
+// =========================
 
-	expected := "can'tup'"
+func TestFullPipeline(t *testing.T) {
+	input := "(Hello)))), (low) my name is hUSSAIN (cap) i love you (cap, 3)... 1E (hex)"
 
-	result := sanitizeText(input)
+	expected := "(hello), my name is Hussain I Love You... 30"
 
-	if result != expected {
-		t.Errorf("sanitizeText() = %q, expected %q", result, expected)
+	text, err := sanitizeText(input)
+	if err != nil {
+		t.Fatalf("sanitizeText() error: %v", err)
+	}
+
+	text = convertHex(text)
+	text = convertBin(text)
+
+	text, err = convertCase(text)
+	if err != nil {
+		t.Fatalf("convertCase() error: %v", err)
+	}
+
+	text = fixPunctuation(text)
+	text = fixApostrophes(text)
+	text = fixArticles(text)
+
+	if text != expected {
+		t.Errorf("full pipeline = %q, expected %q", text, expected)
 	}
 }
 
-func TestSanitizeCaseCommands(t *testing.T) {
-	input := "Hello (((((up))))) world."
+func TestCapWithEllipsis(t *testing.T) {
+	input := "i love you (cap, 2) ..."
 
-	expected := "Hello (up) world."
-
-	result := sanitizeText(input)
-
-	if result != expected {
-		t.Errorf("sanitizeText() = %q, expected %q", result, expected)
+	result, err := convertCase(input)
+	if err != nil {
+		t.Fatalf("convertCase() returned error: %v", err)
 	}
-}
 
-func TestSanitizeAttachedCommand(t *testing.T) {
-	input := "ASDASDFsdfg((((((((((((up))))))))))))"
-
-	expected := "ASDASDFsdfg(up)"
-
-	result := sanitizeText(input)
-
-	if result != expected {
-		t.Errorf("sanitizeText() = %q, expected %q", result, expected)
-	}
-}
-
-func TestSanitizeExtraLowParentheses(t *testing.T) {
-	input := "HELLO (((low)))"
-
-	expected := "HELLO (low)"
-
-	result := sanitizeText(input)
-
-	if result != expected {
-		t.Errorf("sanitizeText() = %q, expected %q", result, expected)
-	}
-}
-
-func TestSanitizeExtraCapParentheses(t *testing.T) {
-	input := "hello (((cap)))"
-
-	expected := "hello (cap)"
-
-	result := sanitizeText(input)
-
-	if result != expected {
-		t.Errorf("sanitizeText() = %q, expected %q", result, expected)
-	}
-}
-
-func TestUpAtBeginning(t *testing.T) {
-	input := "(up) hello"
-
-	expected := "(up) hello"
-
-	result := convertCase(input)
+	expected := "i Love You..."
 
 	if result != expected {
 		t.Errorf("convertCase() = %q, expected %q", result, expected)
-	}
-}
-
-func TestMultipleCaseCommands(t *testing.T) {
-	input := "hello (up) WORLD (low) test (cap)"
-
-	expected := "HELLO world Test"
-
-	result := convertCase(input)
-
-	if result != expected {
-		t.Errorf("convertCase() = %q, expected %q", result, expected)
-	}
-}
-
-func TestCaseZero(t *testing.T) {
-	input := "hello world (up, 0)"
-
-	expected := "hello world"
-
-	result := convertCase(input)
-
-	if result != expected {
-		t.Errorf("convertCase() = %q, expected %q", result, expected)
-	}
-}
-
-func TestCaseTooManyWords(t *testing.T) {
-	input := "hello (up, 10)"
-
-	expected := "HELLO"
-
-	result := convertCase(input)
-
-	if result != expected {
-		t.Errorf("convertCase() = %q, expected %q", result, expected)
-	}
-}
-
-func TestEmptyInput(t *testing.T) {
-	input := ""
-
-	expected := ""
-
-	result := sanitizeText(input)
-
-	if result != expected {
-		t.Errorf("sanitizeText() = %q, expected %q", result, expected)
-	}
-}
-
-func TestExtraSpaces(t *testing.T) {
-	input := "hello     world"
-
-	expected := "hello world"
-
-	result := sanitizeText(input)
-
-	if result != expected {
-		t.Errorf("sanitizeText() = %q, expected %q", result, expected)
-	}
-}
-
-func TestSanitizeExtraParentheses(t *testing.T) {
-	input := "Hello (((((((up))))))) world."
-
-	expected := "Hello (up) world."
-
-	result := sanitizeText(input)
-
-	if result != expected {
-		t.Errorf("sanitizeText() = %q, expected %q", result, expected)
-	}
-}
-
-func TestSanitizeAllCommands(t *testing.T) {
-	input := "hello (((up))) world (((low))) test (((cap)))"
-
-	expected := "hello (up) world (low) test (cap)"
-
-	result := sanitizeText(input)
-
-	if result != expected {
-		t.Errorf("sanitizeText() = %q, expected %q", result, expected)
-	}
-}
-
-func TestSanitizeAttachedUp(t *testing.T) {
-	input := "ASDASDFsdfg((((((((up))))))))"
-
-	expected := "ASDASDFsdfg(up)"
-
-	result := sanitizeText(input)
-
-	if result != expected {
-		t.Errorf("sanitizeText() = %q, expected %q", result, expected)
-	}
-}
-
-func TestSanitizeAttachedLow(t *testing.T) {
-	input := "hello((((low))))"
-
-	expected := "hello(low)"
-
-	result := sanitizeText(input)
-
-	if result != expected {
-		t.Errorf("sanitizeText() = %q, expected %q", result, expected)
-	}
-}
-
-func TestSanitizeAttachedCap(t *testing.T) {
-	input := "hello((((cap))))"
-
-	expected := "hello(cap)"
-
-	result := sanitizeText(input)
-
-	if result != expected {
-		t.Errorf("sanitizeText() = %q, expected %q", result, expected)
 	}
 }

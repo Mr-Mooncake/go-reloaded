@@ -18,7 +18,11 @@ func convertCase(text string) (string, error) {
 				return "", errors.New("incomplete (up, n) command")
 			}
 
-			number := getNumber(words[i+1])
+			number, remaining, err := parseNumberCommand(words[i+1])
+			if err != nil {
+				return "", errors.New("invalid number in (up, n)")
+			}
+
 			if number <= 0 {
 				return "", errors.New("invalid number in (up, n)")
 			}
@@ -30,7 +34,7 @@ func convertCase(text string) (string, error) {
 			applyCase(words, i, number, "up")
 
 			words[i] = ""
-			words[i+1] = ""
+			words[i+1] = remaining
 			i++
 			continue
 		}
@@ -41,7 +45,11 @@ func convertCase(text string) (string, error) {
 				return "", errors.New("incomplete (low, n) command")
 			}
 
-			number := getNumber(words[i+1])
+			number, remaining, err := parseNumberCommand(words[i+1])
+			if err != nil {
+				return "", errors.New("invalid number in (low, n)")
+			}
+
 			if number <= 0 {
 				return "", errors.New("invalid number in (low, n)")
 			}
@@ -53,7 +61,7 @@ func convertCase(text string) (string, error) {
 			applyCase(words, i, number, "low")
 
 			words[i] = ""
-			words[i+1] = ""
+			words[i+1] = remaining
 			i++
 			continue
 		}
@@ -64,7 +72,11 @@ func convertCase(text string) (string, error) {
 				return "", errors.New("incomplete (cap, n) command")
 			}
 
-			number := getNumber(words[i+1])
+			number, remaining, err := parseNumberCommand(words[i+1])
+			if err != nil {
+				return "", errors.New("invalid number in (cap, n)")
+			}
+
 			if number <= 0 {
 				return "", errors.New("invalid number in (cap, n)")
 			}
@@ -76,7 +88,7 @@ func convertCase(text string) (string, error) {
 			applyCase(words, i, number, "cap")
 
 			words[i] = ""
-			words[i+1] = ""
+			words[i+1] = remaining
 			i++
 			continue
 		}
@@ -123,7 +135,31 @@ func convertCase(text string) (string, error) {
 		}
 	}
 
-	return strings.Join(result, " "), nil
+	return joinCaseResult(result), nil
+}
+
+func joinCaseResult(words []string) string {
+	result := ""
+
+	for _, word := range words {
+		if word == "" {
+			continue
+		}
+
+		// Punctuation that should attach to the previous word.
+		if strings.HasPrefix(word, "...") {
+			result += word
+			continue
+		}
+
+		if result != "" {
+			result += " "
+		}
+
+		result += word
+	}
+
+	return result
 }
 
 func isValidCaseTarget(word string) bool {
@@ -137,6 +173,10 @@ func isValidCaseTarget(word string) bool {
 }
 
 func validCaseRange(words []string, position int, number int) bool {
+	if number <= 0 {
+		return false
+	}
+
 	start := position - number
 
 	if start < 0 {
@@ -144,7 +184,7 @@ func validCaseRange(words []string, position int, number int) bool {
 	}
 
 	for i := start; i < position; i++ {
-		if words[i] == "" || !isValidCaseTarget(words[i]) {
+		if !isValidCaseTarget(words[i]) {
 			return false
 		}
 	}
@@ -152,29 +192,25 @@ func validCaseRange(words []string, position int, number int) bool {
 	return true
 }
 
-func getNumber(word string) int {
+func parseNumberCommand(word string) (int, string, error) {
 	word = strings.TrimSpace(word)
 
-	number := ""
+	closeIndex := strings.Index(word, ")")
 
-	for _, r := range word {
-		if r >= '0' && r <= '9' {
-			number += string(r)
-		} else {
-			break
-		}
+	if closeIndex == -1 {
+		return 0, "", errors.New("incomplete case command")
 	}
 
-	if number == "" {
-		return 0
-	}
+	numberText := strings.TrimSpace(word[:closeIndex])
 
-	value, err := strconv.Atoi(number)
+	number, err := strconv.Atoi(numberText)
 	if err != nil {
-		return 0
+		return 0, "", errors.New("invalid number")
 	}
 
-	return value
+	remaining := word[closeIndex+1:]
+
+	return number, remaining, nil
 }
 
 func applyCase(words []string, position int, number int, mode string) {
