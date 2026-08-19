@@ -9,16 +9,13 @@ import (
 func sanitizeText(text string) (string, error) {
 	var err error
 
-	// Step 1: clean excessive parentheses.
 	text = sanitizeParentheses(text)
 
-	// Step 2: clean valid case commands.
 	text, err = sanitizeCaseCommands(text)
 	if err != nil {
 		return "", err
 	}
 
-	// Step 3: handle apostrophes.
 	text, err = sanitizeApostrophes(text)
 	if err != nil {
 		return "", err
@@ -29,13 +26,10 @@ func sanitizeText(text string) (string, error) {
 
 func sanitizeCaseCommands(text string) (string, error) {
 
-	// These are valid commands.
 	validCommands := regexp.MustCompile(
 		`\((up|low|cap)(,\s*[0-9]+)?\)`,
 	)
 
-	// Look for anything that looks like a case command
-	// but isn't a valid command.
 	possibleCommands := regexp.MustCompile(
 		`\((up|low|cap)[^)]*\)?`,
 	)
@@ -62,7 +56,6 @@ func sanitizeApostrophes(text string) (string, error) {
 		}
 	}
 
-	// Every standalone apostrophe must have a pair.
 	if standaloneCount%2 != 0 {
 		return text, errors.New("unmatched standalone apostrophe")
 	}
@@ -74,12 +67,10 @@ func sanitizeParentheses(text string) string {
 	for {
 		oldText := text
 
-		// Reduce excessive closing parentheses.
 		text = strings.ReplaceAll(text, "))))", ")")
 		text = strings.ReplaceAll(text, ")))", ")")
 		text = strings.ReplaceAll(text, "))", ")")
 
-		// Reduce excessive opening parentheses.
 		text = strings.ReplaceAll(text, "((((", "(")
 		text = strings.ReplaceAll(text, "(((", "(")
 		text = strings.ReplaceAll(text, "((", "(")

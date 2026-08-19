@@ -146,7 +146,6 @@ func joinCaseResult(words []string) string {
 			continue
 		}
 
-		// Punctuation that should attach to the previous word.
 		if strings.HasPrefix(word, "...") {
 			result += word
 			continue

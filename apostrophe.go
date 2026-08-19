@@ -8,12 +8,10 @@ func fixApostrophes(text string) string {
 	result := []string{}
 
 	for _, word := range words {
-		// Remove standalone apostrophes.
 		if word == "'" {
 			continue
 		}
 
-		// Keep everything else, including contractions.
 		result = append(result, word)
 	}
 
