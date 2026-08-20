@@ -2,6 +2,7 @@ package main
 
 import (
 	"errors"
+	"fmt"
 	"strconv"
 	"strings"
 	"unicode"
@@ -212,10 +213,25 @@ func parseNumberCommand(word string) (int, string, error) {
 	return number, remaining, nil
 }
 
-func applyCase(words []string, position int, number int, mode string) {
+func applyCase(words []string, position int, number int, mode string) error {
 	start := position - number
 
+	if start < 0 {
+		start = 0
+	}
+
 	for i := start; i < position; i++ {
+		word := words[i]
+
+		runes := []rune(word)
+		if len(runes) == 0 {
+			continue
+		}
+
+		if unicode.IsDigit(runes[0]) {
+			return fmt.Errorf("cannot apply %s to word starting with number: %s", mode, word)
+		}
+
 		switch mode {
 		case "up":
 			words[i] = strings.ToUpper(words[i])
@@ -227,6 +243,8 @@ func applyCase(words []string, position int, number int, mode string) {
 			words[i] = capitalize(words[i])
 		}
 	}
+
+	return nil
 }
 
 func capitalize(word string) string {

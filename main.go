@@ -28,8 +28,18 @@ func main() {
 		return
 	}
 
-	text = convertHex(text)
-	text = convertBin(text)
+	text, err = convertHex(text)
+	if err != nil {
+		fmt.Println("Error converting hex:", err)
+		return
+	}
+
+	text, err = convertBin(text)
+	if err != nil {
+		fmt.Println("Error converting bin:", err)
+		return
+	}
+
 	text = fixPunctuation(text)
 
 	text, err = convertCase(text)

@@ -10,7 +10,11 @@ func TestConvertHex(t *testing.T) {
 	input := "Simply add 42 (hex) and 1E (hex)."
 	expected := "Simply add 66 and 30 ."
 
-	result := convertHex(input)
+	result, err := convertHex(input)
+
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	if result != expected {
 		t.Errorf("convertHex() = %q, expected %q", result, expected)
@@ -21,7 +25,11 @@ func TestConvertHexLowercase(t *testing.T) {
 	input := "42 (hex)"
 	expected := "66"
 
-	result := convertHex(input)
+	result, err := convertHex(input)
+
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	if result != expected {
 		t.Errorf("convertHex() = %q, expected %q", result, expected)
@@ -31,10 +39,10 @@ func TestConvertHexLowercase(t *testing.T) {
 func TestConvertHexInvalid(t *testing.T) {
 	input := "GG (hex)"
 
-	result := convertHex(input)
+	_, err := convertHex(input)
 
-	if result != input {
-		t.Errorf("convertHex() = %q, expected %q", result, input)
+	if err == nil {
+		t.Error("expected an error for invalid hexadecimal number")
 	}
 }
 
@@ -46,7 +54,11 @@ func TestConvertBin(t *testing.T) {
 	input := "Simply add 10 (bin)."
 	expected := "Simply add 2 ."
 
-	result := convertBin(input)
+	result, err := convertBin(input)
+
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	if result != expected {
 		t.Errorf("convertBin() = %q, expected %q", result, expected)
@@ -56,10 +68,10 @@ func TestConvertBin(t *testing.T) {
 func TestConvertBinInvalid(t *testing.T) {
 	input := "102 (bin)"
 
-	result := convertBin(input)
+	_, err := convertBin(input)
 
-	if result != input {
-		t.Errorf("convertBin() = %q, expected %q", result, input)
+	if err == nil {
+		t.Error("expected an error for invalid binary number")
 	}
 }
 
@@ -502,8 +514,15 @@ func TestFullPipeline(t *testing.T) {
 		t.Fatalf("sanitizeText() error: %v", err)
 	}
 
-	text = convertHex(text)
-	text = convertBin(text)
+	text, err = convertHex(text)
+	if err != nil {
+		t.Fatalf("convertHex() error: %v", err)
+	}
+
+	text, err = convertBin(text)
+	if err != nil {
+		t.Fatalf("convertBin() error: %v", err)
+	}
 
 	text, err = convertCase(text)
 	if err != nil {
@@ -531,5 +550,65 @@ func TestCapWithEllipsis(t *testing.T) {
 
 	if result != expected {
 		t.Errorf("convertCase() = %q, expected %q", result, expected)
+	}
+}
+
+func TestInvalidHexNumber(t *testing.T) {
+	input := "Hello (hex)"
+
+	_, err := convertHex(input)
+
+	if err == nil {
+		t.Error("expected an error for invalid hex number")
+	}
+}
+
+func TestInvalidHexWithNumber(t *testing.T) {
+	input := "Hello 1E (hex, 2)"
+
+	_, err := convertHex(input)
+
+	if err == nil {
+		t.Error("expected an error for invalid hex command")
+	}
+}
+
+func TestInvalidBinNumber(t *testing.T) {
+	input := "Hello (bin)"
+
+	_, err := convertBin(input)
+
+	if err == nil {
+		t.Error("expected an error for invalid bin number")
+	}
+}
+
+func TestInvalidBinWithNumber(t *testing.T) {
+	input := "Hello 1010 (bin, 2)"
+
+	_, err := convertBin(input)
+
+	if err == nil {
+		t.Error("expected an error for invalid bin command")
+	}
+}
+
+func TestCaseCommandWithNumber(t *testing.T) {
+	input := "Hello, 1E (cap)"
+
+	_, err := sanitizeText(input)
+
+	if err == nil {
+		t.Error("expected error when applying case command to word starting with a number")
+	}
+}
+
+func TestCaseCommandNumberMultipleWords(t *testing.T) {
+	input := "Hello, 1e test (low, 2)"
+
+	_, err := sanitizeText(input)
+
+	if err == nil {
+		t.Error("expected error when applying case command to a word starting with a number")
 	}
 }
