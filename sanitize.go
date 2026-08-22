@@ -97,18 +97,12 @@ func sanitizeCaseCommands(text string) (string, error) {
 }
 
 func sanitizeApostrophes(text string) (string, error) {
-	words := strings.Fields(text)
+	standalone := regexp.MustCompile(`(^|\s)'|'\s|'[.,!?;:]`)
 
-	standaloneCount := 0
+	matches := standalone.FindAllString(text, -1)
 
-	for _, word := range words {
-		if word == "'" {
-			standaloneCount++
-		}
-	}
-
-	if standaloneCount%2 != 0 {
-		return text, errors.New("unmatched standalone apostrophe")
+	if len(matches)%2 != 0 {
+		return "", errors.New("unmatched standalone apostrophe")
 	}
 
 	return text, nil

@@ -32,7 +32,10 @@ func convertCase(text string) (string, error) {
 				return "", errors.New("not enough valid words for (up, n)")
 			}
 
-			applyCase(words, i, number, "up")
+			err = applyCase(words, i, number, "up")
+			if err != nil {
+				return "", err
+			}
 
 			words[i] = ""
 			words[i+1] = remaining
@@ -59,7 +62,10 @@ func convertCase(text string) (string, error) {
 				return "", errors.New("not enough valid words for (low, n)")
 			}
 
-			applyCase(words, i, number, "low")
+			err = applyCase(words, i, number, "low")
+			if err != nil {
+				return "", err
+			}
 
 			words[i] = ""
 			words[i+1] = remaining
@@ -86,7 +92,10 @@ func convertCase(text string) (string, error) {
 				return "", errors.New("not enough valid words for (cap, n)")
 			}
 
-			applyCase(words, i, number, "cap")
+			err = applyCase(words, i, number, "cap")
+			if err != nil {
+				return "", err
+			}
 
 			words[i] = ""
 			words[i+1] = remaining
@@ -163,13 +172,13 @@ func joinCaseResult(words []string) string {
 }
 
 func isValidCaseTarget(word string) bool {
-	for _, r := range word {
-		if unicode.IsLetter(r) || unicode.IsNumber(r) {
-			return true
-		}
+	runes := []rune(word)
+
+	if len(runes) == 0 {
+		return false
 	}
 
-	return false
+	return unicode.IsLetter(runes[0])
 }
 
 func validCaseRange(words []string, position int, number int) bool {

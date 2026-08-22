@@ -40,6 +40,8 @@ func main() {
 		return
 	}
 
+	text = fixPunctuation(text)
+
 	text, err = convertCase(text)
 	if err != nil {
 		fmt.Println("Error applying case command:", err)

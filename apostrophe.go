@@ -1,34 +1,23 @@
 package main
 
-import "strings"
+import (
+	"regexp"
+	"strings"
+)
 
 func fixApostrophes(text string) string {
-	words := strings.Fields(text)
+	// Find text surrounded by standalone apostrophes.
+	re := regexp.MustCompile(`'\s+([^']*?)\s+'`)
 
-	result := []string{}
-	inQuotes := false
-	start := -1
+	// Remove the spaces immediately inside the apostrophes.
+	text = re.ReplaceAllString(text, "'$1'")
 
-	for _, word := range words {
-		if word == "'" {
-			if !inQuotes {
-				// Opening apostrophe
-				inQuotes = true
-				start = len(result)
-			} else {
-				// Closing apostrophe
-				inQuotes = false
+	// Handle apostrophes that are separated from a word.
+	reOpen := regexp.MustCompile(`(^|\s)'\s+`)
+	text = reOpen.ReplaceAllString(text, "$1'")
 
-				if start < len(result) {
-					result[start] = "'" + result[start]
-					result[len(result)-1] += "'"
-				}
-			}
-			continue
-		}
+	reClose := regexp.MustCompile(`\s+'(\s|$)`)
+	text = reClose.ReplaceAllString(text, "'$1")
 
-		result = append(result, word)
-	}
-
-	return strings.Join(result, " ")
+	return strings.Join(strings.Fields(text), " ")
 }
