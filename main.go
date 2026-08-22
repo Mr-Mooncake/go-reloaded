@@ -40,16 +40,14 @@ func main() {
 		return
 	}
 
-	text = fixPunctuation(text)
-
 	text, err = convertCase(text)
 	if err != nil {
 		fmt.Println("Error applying case command:", err)
 		return
 	}
 
-	text = fixPunctuation(text)
 	text = fixApostrophes(text)
+	text = fixPunctuation(text)
 	text = fixArticles(text)
 
 	err = os.WriteFile(outputFile, []byte(text), 0644)

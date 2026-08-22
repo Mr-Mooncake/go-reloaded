@@ -6,29 +6,28 @@ func fixApostrophes(text string) string {
 	words := strings.Fields(text)
 
 	result := []string{}
-	inApostrophe := false
+	inQuotes := false
 	start := -1
 
-	for i, word := range words {
+	for _, word := range words {
 		if word == "'" {
-			if !inApostrophe {
-				inApostrophe = true
+			if !inQuotes {
+				// Opening apostrophe
+				inQuotes = true
 				start = len(result)
 			} else {
-				inApostrophe = false
+				// Closing apostrophe
+				inQuotes = false
 
 				if start < len(result) {
 					result[start] = "'" + result[start]
 					result[len(result)-1] += "'"
 				}
 			}
-
 			continue
 		}
 
 		result = append(result, word)
-
-		_ = i
 	}
 
 	return strings.Join(result, " ")

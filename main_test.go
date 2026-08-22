@@ -612,3 +612,28 @@ func TestCaseCommandNumberMultipleWords(t *testing.T) {
 		t.Error("expected error when applying case command to a word starting with a number")
 	}
 }
+
+func TestApostrophesMultipleWords(t *testing.T) {
+	input := "i said: ' hello world ' ."
+
+	expected := "i said: 'hello world' ."
+
+	result := fixApostrophes(input)
+
+	if result != expected {
+		t.Errorf("got %q, expected %q", result, expected)
+	}
+}
+
+func TestApostropheThenPunctuation(t *testing.T) {
+	input := "i said: ' hello world ' ."
+
+	text := fixApostrophes(input)
+	text = fixPunctuation(text)
+
+	expected := "i said: 'hello world'."
+
+	if text != expected {
+		t.Errorf("got %q, expected %q", text, expected)
+	}
+}
