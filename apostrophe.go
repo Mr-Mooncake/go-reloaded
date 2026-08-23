@@ -2,13 +2,13 @@ package main
 
 import (
 	"regexp"
-	"strings"
 )
 
+var standaloneApostrophe = regexp.MustCompile(`(^|[^\p{L}])'([^\p{L}]|$)`)
+
+var quotedSpan = regexp.MustCompile(`(^|\s)'\s*(.*?)\s*'([.,!?:;]|\s|$)`)
+
 func fixApostrophes(text string) string {
-	text = regexp.MustCompile(`'\s+`).ReplaceAllString(text, "'")
-
-	text = regexp.MustCompile(`\s+'`).ReplaceAllString(text, "'")
-
-	return strings.TrimSpace(text)
+	text = quotedSpan.ReplaceAllString(text, "$1'$2'$3")
+	return text
 }

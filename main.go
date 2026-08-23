@@ -7,54 +7,24 @@ import (
 
 func main() {
 	if len(os.Args) != 3 {
-		fmt.Println("Usage: go run . input.txt output.txt")
-		return
+		fmt.Println("usage: go run . <input file> <output file>")
+		os.Exit(1)
 	}
 
-	inputFile := os.Args[1]
-	outputFile := os.Args[2]
-
-	data, err := os.ReadFile(inputFile)
+	data, err := os.ReadFile(os.Args[1])
 	if err != nil {
-		fmt.Println("Error reading input file:", err)
-		return
+		fmt.Println("error reading input file:", err)
+		os.Exit(1)
 	}
 
-	text := string(data)
-
-	text, err = sanitizeText(text)
+	result, err := Process(string(data))
 	if err != nil {
-		fmt.Println("Error sanitizing text:", err)
-		return
+		fmt.Println("error processing text:", err)
+		os.Exit(1)
 	}
 
-	text, err = convertHex(text)
-	if err != nil {
-		fmt.Println("Error converting hex:", err)
-		return
-	}
-
-	text, err = convertBin(text)
-	if err != nil {
-		fmt.Println("Error converting bin:", err)
-		return
-	}
-
-	text = fixPunctuation(text)
-
-	text, err = convertCase(text)
-	if err != nil {
-		fmt.Println("Error applying case command:", err)
-		return
-	}
-
-	text = fixPunctuation(text)
-	text = fixApostrophes(text)
-	text = fixArticles(text)
-
-	err = os.WriteFile(outputFile, []byte(text), 0644)
-	if err != nil {
-		fmt.Println("Error writing output file:", err)
-		return
+	if err := os.WriteFile(os.Args[2], []byte(result), 0644); err != nil {
+		fmt.Println("error writing output file:", err)
+		os.Exit(1)
 	}
 }
