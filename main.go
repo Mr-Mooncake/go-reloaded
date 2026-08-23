@@ -48,8 +48,8 @@ func main() {
 		return
 	}
 
-	text = fixApostrophes(text)
 	text = fixPunctuation(text)
+	text = fixApostrophes(text)
 	text = fixArticles(text)
 
 	err = os.WriteFile(outputFile, []byte(text), 0644)
