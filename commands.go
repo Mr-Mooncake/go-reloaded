@@ -8,6 +8,8 @@ import (
 
 var cmdRe = regexp.MustCompile(`\(+\s*([a-zA-Z]+)([^)]*)\)+`)
 
+var digitsOnlyRe = regexp.MustCompile(`^[0-9]+$`)
+
 func normalizeCommands(text string) (string, error) {
 	var err error
 
@@ -45,6 +47,11 @@ func normalizeCommands(text string) (string, error) {
 			numStr := strings.TrimSpace(args[0])
 			if numStr == "" {
 				err = fmt.Errorf("invalid command %q: missing number after comma", m)
+				return m
+			}
+
+			if !digitsOnlyRe.MatchString(numStr) {
+				err = fmt.Errorf("invalid argument %q in command %q: count must be a positive decimal integer", numStr, m)
 				return m
 			}
 
