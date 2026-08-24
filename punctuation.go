@@ -7,7 +7,7 @@ import (
 
 var (
 	spaceBeforePunct  = regexp.MustCompile(`\s+([.,!?:;])`)
-	missingSpaceAfter = regexp.MustCompile(`([.,!?:;])([^\s.,!?:;])`)
+	missingSpaceAfter = regexp.MustCompile(`([.,!?:;])([^\s.,!?:;'])`)
 )
 
 func fixPunctuation(text string) string {
