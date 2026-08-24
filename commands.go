@@ -6,7 +6,7 @@ import (
 	"strings"
 )
 
-var cmdRe = regexp.MustCompile(`\(+\s*([a-zA-Z]+)\s*(?:,\s*(-?\d*)\s*)?\)+`)
+var cmdRe = regexp.MustCompile(`\(+\s*([a-zA-Z]+)([^)]*)\)+`)
 
 func normalizeCommands(text string) (string, error) {
 	var err error
@@ -17,38 +17,50 @@ func normalizeCommands(text string) (string, error) {
 		}
 
 		sub := cmdRe.FindStringSubmatch(m)
-		mode, numStr, hasComma := sub[1], sub[2], strings.Contains(m, ",")
+		mode := sub[1]
+		rest := strings.TrimSpace(sub[2])
 
 		if mode != strings.ToLower(mode) {
 			err = fmt.Errorf("invalid command formatting %q: command modes must be lowercase", m)
 			return m
 		}
 
-		var canonical string
 		switch mode {
 		case "up", "low", "cap":
-			if !hasComma {
-				canonical = "(" + mode + ")"
-			} else if numStr == "" {
-				err = fmt.Errorf("invalid command %q: missing number after comma", m)
-				return m
-			} else {
-				canonical = "(" + mode + "," + numStr + ")"
+			if rest == "" {
+				return " (" + mode + ") "
 			}
 
-		case "hex", "bin":
-			if hasComma {
-				err = fmt.Errorf("invalid command %q: (%s) does not take a number", m, mode)
+			if !strings.HasPrefix(rest, ",") {
+				err = fmt.Errorf("invalid command formatting %q", m)
 				return m
 			}
-			canonical = "(" + mode + ")"
+
+			args := strings.Split(rest[1:], ",")
+			if len(args) > 1 {
+				err = fmt.Errorf("invalid command %q: expected at most 1 argument, got %d", m, len(args))
+				return m
+			}
+
+			numStr := strings.TrimSpace(args[0])
+			if numStr == "" {
+				err = fmt.Errorf("invalid command %q: missing number after comma", m)
+				return m
+			}
+
+			return " (" + mode + "," + numStr + ") "
+
+		case "hex", "bin":
+			if rest != "" {
+				err = fmt.Errorf("invalid command %q: (%s) does not take any arguments", m, mode)
+				return m
+			}
+			return " (" + mode + ") "
 
 		default:
 			err = fmt.Errorf("unknown command %q", m)
 			return m
 		}
-
-		return " " + canonical + " "
 	})
 
 	if err != nil {
