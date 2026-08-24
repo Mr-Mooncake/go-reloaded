@@ -25,7 +25,11 @@ func Process(text string) (string, error) {
 
 	text = strings.Join(words, " ")
 	text = fixPunctuation(text)
-	text = fixApostrophes(text)
+
+	text, err = fixApostrophes(text)
+	if err != nil {
+		return "", err
+	}
 	text = fixArticles(text)
 
 	finalWordCount := len(strings.Fields(text))
