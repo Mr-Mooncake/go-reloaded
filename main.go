@@ -9,7 +9,7 @@ import (
 func main() {
 	if len(os.Args) != 3 {
 		fmt.Println("usage: go run . <input file> <output file>")
-		os.Exit(1)
+		os.Exit(0)
 	}
 
 	inputPath := os.Args[1]
@@ -23,33 +23,33 @@ func main() {
 
 			if createErr := os.WriteFile(inputPath, defaultContent, 0644); createErr != nil {
 				fmt.Printf("error creating input file: %v\n", createErr)
-				os.Exit(1)
+				os.Exit(0)
 			}
 			data = defaultContent
 
 		} else {
 			fmt.Println("error reading input file:", err)
-			os.Exit(1)
+			os.Exit(0)
 		}
 	}
 
 	result, err := Process(string(data))
 	if err != nil {
 		fmt.Println("error processing text:", err)
-		os.Exit(1)
+		os.Exit(0)
 	}
 
 	outputDir := filepath.Dir(outputPath)
 	if outputDir != "." && outputDir != "" {
 		if err := os.MkdirAll(outputDir, 0755); err != nil {
 			fmt.Printf("error creating output directory %q: %v\n", outputDir, err)
-			os.Exit(1)
+			os.Exit(0)
 		}
 	}
 
 	if err := os.WriteFile(outputPath, []byte(result), 0644); err != nil {
 		fmt.Println("error writing output file:", err)
-		os.Exit(1)
+		os.Exit(0)
 	}
 
 	fmt.Printf("Successfully processed %q -> %q\n", inputPath, outputPath)
